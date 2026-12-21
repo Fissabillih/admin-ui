@@ -5,6 +5,8 @@ import NotificationsIcon from "@mui/icons-material/Notifications";
 import Icon from "../Elements/Icon";
 import { NavLink } from "react-router-dom";
 import { ThemeContext } from "../../context/themeContext";
+import { AuthContext } from "../../context/authContext";
+import { logoutService } from "../../services/authService";
 
 function MainLayout(props) {
   const { children } = props;
@@ -18,6 +20,20 @@ function MainLayout(props) {
   ];
 
   const { theme, setTheme } = useContext(ThemeContext);
+  const { user, logout } = useContext(AuthContext);
+  console.log(user);
+
+  const handleLogout = async () => {
+    try {
+      await logoutService();
+      logout();
+    } catch (err) {
+      console.error(err);
+      if (err.status === 401) {
+        logout();
+      }
+    }
+  };
 
   const menu = [
     { id: 1, name: "Overview", icon: <Icon.Overview />, link: "/" },
@@ -84,14 +100,14 @@ function MainLayout(props) {
             </div>
 
             {/* Logout */}
-            <NavLink to="/login">
+            <div onClick={handleLogout} className="cursor-pointer">
               <div className="flex bg-special-bg3 text-white px-4 py-3 rounded-md">
                 <div className="mx-auto sm:mx-0 text-primary">
                   <Icon.Logout />
                 </div>
                 <div className="ms-3 hidden sm:block">Logout</div>
               </div>
-            </NavLink>
+            </div>
 
             {/* Divider */}
             <div className="border my-10 border-b-special-bg"></div>
@@ -100,9 +116,8 @@ function MainLayout(props) {
             <div className="flex justify-between items-center">
               <div>Avatar</div>
               <div className="hidden sm:block">
-                Username
-                <br />
-                View Profile
+                <div>{user?.name}</div>
+                <div>View Profile</div>
               </div>
               <div className="hidden sm:block">
                 <Icon.Detail size={18} />
@@ -117,7 +132,7 @@ function MainLayout(props) {
           <header className="border border-b border-gray-05 px-6 py-7 flex justify-between items-center">
             {/* Left: Username + Date */}
             <div className="flex items-center">
-              <div className="font-bold text-2xl me-6">Username</div>
+              <div className="font-bold text-2xl me-6">{user?.name}</div>
               <div className="text-gray-03 hidden sm:block">
                 <Icon.ChevronRight size={20} />
               </div>
